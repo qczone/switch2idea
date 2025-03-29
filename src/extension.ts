@@ -1,7 +1,35 @@
 import * as vscode from 'vscode';
-import { exec } from 'child_process';
+import { exec, execSync } from 'child_process';
 import * as os from 'os';
 import * as fs from 'fs';
+
+function isWSL(): boolean {
+	return process.platform === 'linux' && fs.existsSync('/proc/version') && 
+		   fs.readFileSync('/proc/version', 'utf8').toLowerCase().includes('microsoft');
+}
+
+function getWSLWindowsPath(): string {
+	try {
+		const result = execSync('cmd.exe /c echo %LOCALAPPDATA%', { encoding: 'utf8' });
+		return result.trim();
+	} catch (error) {
+		console.error('Failed to get Windows path:', error);
+		return '';
+	}
+}
+
+function convertWSLPathToWindows(path: string): string {
+	try {
+		// Convert path using wslpath
+		const windowsPath = execSync(`wslpath -w "${path}"`, { encoding: 'utf8' }).trim();
+		
+		// Replace backslashes to ensure correct path format
+		return windowsPath.replace(/\\/g, '\\\\');
+	} catch (error) {
+		console.error('Failed to convert WSL path:', error);
+		return path;
+	}
+}
 
 function getMacIdeaPath(): string {
 	const commonPaths = [
@@ -98,7 +126,10 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 
 		let command: string;
-		if (os.platform() === 'darwin') {
+		if (isWSL()) {
+			const windowsFilePath = convertWSLPathToWindows(filePath);
+			command = `cmd.exe /c "${ideaPath}" --line ${line} --column ${column} "${windowsFilePath}"`;
+		} else if (os.platform() === 'darwin') {
 			const ideaUrl = `idea://open?file=${encodeURIComponent(filePath)}&line=${line}&column=${column}`;
 			// If IDEA is already open, using the 'idea' command will show two IDEA icons in the dock temporarily
 			// Using the 'open' command instead will prevent this issue
@@ -141,7 +172,11 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 
 		let command: string;
-		if (os.platform() === 'darwin') {
+		if (isWSL()) {
+			const windowsProjectPath = convertWSLPathToWindows(projectPath);
+			// Use --project parameter to open project
+			command = `cmd.exe /c "${ideaPath}" --project "${windowsProjectPath}"`;
+		} else if (os.platform() === 'darwin') {
 			const ideaUrl = `idea://open?file=${encodeURIComponent(projectPath)}`;
 			command = `open -a "${ideaPath}" "${ideaUrl}"`;
 		} else {
