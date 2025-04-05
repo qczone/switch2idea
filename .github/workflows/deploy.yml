@@ -1,9 +1,9 @@
 name: Deploy Extension
 
 on:
-  push:
-    tags:
-      - "*"
+  release:
+    types: [ published ]
+  workflow_dispatch:
 
 jobs:
   deploy:
