@@ -1,18 +1,18 @@
-# Switch2IDEA
+# Switch2JETBRAIN
 
 [中文](README_zh.md)
 
 > 💡 Recommended to use with [Switch2Cursor](https://github.com/qczone/switch2cursor) in IDEA
 
-[![Visual Studio Marketplace](https://img.shields.io/visual-studio-marketplace/v/qczone.switch2idea?label=VS%20Marketplace&style=for-the-badge&logo=visual-studio-code)](https://marketplace.visualstudio.com/items?itemName=qczone.switch2idea)
-[![Downloads](https://img.shields.io/visual-studio-marketplace/d/qczone.switch2idea?style=for-the-badge&logo=visual-studio-code)](https://marketplace.visualstudio.com/items?itemName=qczone.switch2idea)
+[![Visual Studio Marketplace](https://img.shields.io/visual-studio-marketplace/v/qczone.switch2jetbrain?label=VS%20Marketplace&style=for-the-badge&logo=visual-studio-code)](https://marketplace.visualstudio.com/items?itemName=qczone.switch2jetbrain)
+[![Downloads](https://img.shields.io/visual-studio-marketplace/d/qczone.switch2jetbrain?style=for-the-badge&logo=visual-studio-code)](https://marketplace.visualstudio.com/items?itemName=qczone.switch2jetbrain)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
 ## 🔍 Project Overview
 
 A Cursor extension that enhances development efficiency by enabling smooth switching between Cursor and IDEA
 
-![Switch2IDEA Demo](images/switch-show.gif)
+![Switch2JETBRAIN Demo](images/switch-show.gif)
 
 ## 🌟 Features
 
@@ -36,8 +36,8 @@ A Cursor extension that enhances development efficiency by enabling smooth switc
 
 ### Method 1: Install from Extension Marketplace
 
-1. Click [here](https://marketplace.visualstudio.com/items?itemName=qczone.switch2idea) to install
-2. Search for "Switch2IDEA" in the Cursor extension marketplace and install
+1. Click [here](https://marketplace.visualstudio.com/items?itemName=qczone.switch2jetbrain) to install
+2. Search for "Switch2JETBRAIN" in the Cursor extension marketplace and install
 
 ### Method 2: Local Installation
 
@@ -52,18 +52,18 @@ A Cursor extension that enhances development efficiency by enabling smooth switc
 #### Open Project
 
 - Shortcut: `Alt+Shift+P`
-- Context Menu: Right-click in file explorer → `Open Project in IDEA`
+- Context Menu: Right-click in file explorer → `Open Project in Jetbrains`
 
 #### Open Current File
 
 - Shortcut: `Alt+Shift+O`
 - Context Menu:
-  - Right-click in editor → `Open File in IDEA`
-  - Right-click in file explorer → `Open File in IDEA`
+  - Right-click in editor → `Open File in Jetbrains`
+  - Right-click in file explorer → `Open File in Jetbrains`
 
 ### Configuration
 
-Open Cursor settings, click `General` → `Editor` → `open editor settings` → `Extensions` → `Switch2IDEA` → `Idea Path`
+Open Cursor settings, click `General` → `Editor` → `open editor settings` → `Extensions` → `Switch2JETBRAIN` → `Idea Path`
 
 - macOS: Automatically traverses common IDEA installation paths
 - Windows: Default `C:\Program Files\JetBrains\IntelliJ IDEA\bin\idea64.exe`
@@ -84,7 +84,7 @@ Issues and Pull Requests are welcome to improve this extension.
 
 Please check the following steps:
 
-1. Open Cursor settings, click `General` → `Editor` → `open editor settings` → `Extensions` → `Switch2IDEA`
+1. Open Cursor settings, click `General` → `Editor` → `open editor settings` → `Extensions` → `Switch2JETBRAIN`
 2. Verify that Idea Path is correctly configured to IDEA's executable path
 
 ### 2. Does it support jumping to other IDEs?
@@ -97,7 +97,7 @@ You can configure IDE paths separately for each workspace:
 
 1. Open Cursor settings, click `General` → `Editor` → `open editor settings`
 2. Select the `Workspace` tab
-3. Navigate to `Extensions` → `Switch2IDEA` → `ideaPath`
+3. Navigate to `Extensions` → `Switch2JETBRAIN` → `ideaPath`
 4. Enter the IDE path needed for that project
 
 Configuration examples:
@@ -114,8 +114,8 @@ This project is licensed under the [MIT License](LICENSE)
 
 If you encounter issues or have suggestions, please provide feedback through:
 
-- [Submit GitHub Issue](https://github.com/qczone/switch2idea/issues) 
+- [Submit GitHub Issue](https://github.com/qczone/switch2jetbrain/issues) 
 
 ## 🌟 Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=qczone/switch2idea&type=Date)](https://star-history.com/#qczone/switch2idea&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=qczone/switch2jetbrain&type=Date)](https://star-history.com/#qczone/switch2jetbrain&Date)

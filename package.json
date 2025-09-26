@@ -1,13 +1,13 @@
 {
-  "name": "switch2idea",
-  "displayName": "Switch2IDEA",
+  "name": "switch2jetbrain",
+  "displayName": "Switch2JETBRAIN",
   "description": "Quickly switch between VS Code and IntelliJ IDEA, open current file in IDEA with the same position",
   "version": "1.0.3",
   "publisher": "qczone",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/qczone/switch2idea"
+    "url": "https://github.com/qczone/switch2jetbrain"
   },
   "icon": "images/icon.png",
   "engines": {
@@ -31,51 +31,71 @@
   "contributes": {
     "commands": [
       {
-        "command": "Switch2IDEA.openFileInIDEA",
-        "title": "Open File in IDEA"
+        "command": "Switch2JETBRAIN.openFileInJETBRAIN",
+        "title": "Open File in Jetbrains"
       },
       {
-        "command": "Switch2IDEA.openProjectInIDEA",
-        "title": "Open Project in IDEA"
+        "command": "Switch2JETBRAIN.openProjectInJETBRAIN",
+        "title": "Open Project in Jetbrains"
       }
     ],
     "keybindings": [
       {
-        "command": "Switch2IDEA.openFileInIDEA",
+        "command": "Switch2JETBRAIN.openFileInJETBRAIN",
         "key": "alt+shift+o",
         "mac": "alt+shift+o",
         "when": "editorTextFocus"
       },
       {
-        "command": "Switch2IDEA.openProjectInIDEA",
+        "command": "Switch2JETBRAIN.openProjectInJETBRAIN",
         "key": "alt+shift+p",
         "mac": "alt+shift+p"
       }
     ],
     "configuration": {
-      "title": "Switch2IDEA",
+      "title": "Switch2JETBRAIN",
       "properties": {
-        "switch2idea.ideaPath": {
+        "switch2jetbrain.ideaPath": {
           "type": "string",
           "default": "",
-          "description": "IDEA executable path"
+          "description": "IDEA executable path (leave empty for auto-detection)"
+        },
+        "switch2jetbrain.autoDetectProjectType": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically detect project type and choose appropriate IDE"
+        },
+        "switch2jetbrain.webstormPath": {
+          "type": "string",
+          "default": "",
+          "description": "WebStorm executable path (leave empty for auto-detection)"
+        },
+        "switch2jetbrain.pycharmPath": {
+          "type": "string",
+          "default": "",
+          "description": "PyCharm executable path (leave empty for auto-detection)"
+        },
+        "switch2jetbrain.golandPath": {
+          "type": "string",
+          "default": "",
+          "description": "GoLand executable path (leave empty for auto-detection)"
         }
       }
     },
     "menus": {
       "editor/context": [
         {
-          "command": "Switch2IDEA.openFileInIDEA",
+          "command": "Switch2JETBRAIN.openFileInJETBRAIN",
           "group": "navigation"
         }
       ],
       "explorer/context": [
         {
-          "command": "Switch2IDEA.openFileInIDEA",
+          "command": "Switch2JETBRAIN.openFileInJETBRAIN",
           "group": "navigation"
         },
         {
-          "command": "Switch2IDEA.openProjectInIDEA",
+          "command": "Switch2JETBRAIN.openProjectInJETBRAIN",
           "group": "navigation"
         }
       ]
