@@ -59,6 +59,11 @@
           "type": "string",
           "default": "",
           "description": "IDEA executable path"
+        },
+        "switch2idea.macFocusProjectWindow": {
+          "type": "boolean",
+          "default": true,
+          "description": "On macOS, after opening in IDEA, switch Window menu to the matching project when multiple projects are open (requires Accessibility permission for Cursor)."
         }
       }
     },
@@ -82,14 +87,14 @@
     }
   },
   "scripts": {
-    "vscode:prepublish": "pnpm run compile",
+    "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "pretest": "pnpm run compile && pnpm run lint",
+    "pretest": "npm run compile && npm run lint",
     "lint": "eslint src",
     "test": "vscode-test",
-    "package": "pnpm vsce package --no-dependencies",
-    "publish": "pnpm vsce publish --no-dependencies"
+    "package": "vsce package --no-dependencies",
+    "publish": "vsce publish --no-dependencies"
   },
   "packageManager": "pnpm@9.6.0",
   "devDependencies": {

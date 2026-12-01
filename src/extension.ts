@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { exec } from 'child_process';
 import * as os from 'os';
 import * as fs from 'fs';
+import * as path from 'path';
 
 function getMacIdeaPath(): string {
 	const commonPaths = [
@@ -25,6 +26,108 @@ function getMacIdeaPath(): string {
 	}
 	// If no paths exist, return the default APP name
 	return 'IntelliJ IDEA';
+}
+
+function resolveDarwinIdeaLauncher(ideaPath: string): string | undefined {
+	if (!ideaPath.endsWith('.app')) {
+		return fs.existsSync(ideaPath) ? ideaPath : undefined;
+	}
+	const launcher = path.join(ideaPath, 'Contents/MacOS/idea');
+	return fs.existsSync(launcher) ? launcher : undefined;
+}
+
+function getIdeaAppDisplayName(ideaPath: string): string {
+	if (ideaPath.endsWith('.app')) {
+		return path.basename(ideaPath, '.app');
+	}
+	return 'IntelliJ IDEA';
+}
+
+function getWorkspaceLabelForPath(targetPath: string): string | undefined {
+	const folders = vscode.workspace.workspaceFolders;
+	if (!folders?.length) {
+		return undefined;
+	}
+	for (const folder of folders) {
+		const root = folder.uri.fsPath;
+		if (targetPath === root || targetPath.startsWith(root + path.sep)) {
+			return folder.name;
+		}
+	}
+	return folders[0].name;
+}
+
+function escapeForAppleScript(value: string): string {
+	return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
+function focusMacIdeaProjectWindow(ideaPath: string, projectLabel: string): Promise<void> {
+	const appName = escapeForAppleScript(getIdeaAppDisplayName(ideaPath));
+	const project = escapeForAppleScript(projectLabel);
+	const script = `
+tell application "${appName}" to activate
+delay 0.45
+tell application "System Events"
+	tell process "${appName}"
+		set frontmost to true
+		try
+			tell menu bar item "Window" of menu bar 1
+				tell menu 1
+					repeat with mi in menu items
+						try
+							set itemName to name of mi
+							if itemName is "${project}" or itemName contains "${project}" then
+								click mi
+								exit repeat
+							end if
+						end try
+					end repeat
+				end tell
+			end tell
+		end try
+	end tell
+end tell`;
+	return executeCommand(`osascript -e '${script.replace(/'/g, `'\"'\"'`)}'`);
+}
+
+function buildDarwinOpenFileCommand(ideaPath: string, filePath: string, line: number, column: number): string {
+	const launcher = resolveDarwinIdeaLauncher(ideaPath);
+	if (launcher) {
+		return `"${launcher}" --line ${line} --column ${column} "${filePath}"`;
+	}
+	const ideaUrl = `idea://open?file=${encodeURIComponent(filePath)}&line=${line}&column=${column}`;
+	return `open -a "${ideaPath}" "${ideaUrl}"`;
+}
+
+function buildDarwinOpenProjectCommand(ideaPath: string, projectPath: string): string {
+	const launcher = resolveDarwinIdeaLauncher(ideaPath);
+	if (launcher) {
+		return `"${launcher}" "${projectPath}"`;
+	}
+	const ideaUrl = `idea://open?file=${encodeURIComponent(projectPath)}`;
+	return `open -a "${ideaPath}" "${ideaUrl}"`;
+}
+
+async function openInIdeaOnDarwin(
+	ideaPath: string,
+	command: string,
+	projectLabel?: string
+): Promise<void> {
+	const config = vscode.workspace.getConfiguration('switch2idea');
+	const shouldFocusProject = config.get<boolean>('macFocusProjectWindow', true);
+
+	await executeCommand(command);
+
+	if (!shouldFocusProject || !projectLabel) {
+		return;
+	}
+
+	try {
+		await focusMacIdeaProjectWindow(ideaPath, projectLabel);
+	} catch (error) {
+		const err = error as Error;
+		console.warn('Failed to focus IDEA project window:', err.message);
+	}
 }
 
 function executeCommand(command: string): Promise<void> {
@@ -99,10 +202,10 @@ export function activate(context: vscode.ExtensionContext) {
 
 		let command: string;
 		if (os.platform() === 'darwin') {
-			const ideaUrl = `idea://open?file=${encodeURIComponent(filePath)}&line=${line}&column=${column}`;
-			// If IDEA is already open, using the 'idea' command will show two IDEA icons in the dock temporarily
-			// Using the 'open' command instead will prevent this issue
-			command = `open -a "${ideaPath}" "${ideaUrl}"`;
+			// Use the IDE's own launcher so the correct project frame is activated.
+			// `open -a` + idea:// opens the file in the right project but macOS fullscreen
+			// merged tabs often keep the last project tab in front.
+			command = buildDarwinOpenFileCommand(ideaPath, filePath, line, column);
 		} else {
 			command = `"${ideaPath}" --line ${line} --column ${column} "${filePath}"`;
 		}
@@ -110,7 +213,11 @@ export function activate(context: vscode.ExtensionContext) {
 		console.log('Executing command:', command);
 
 		try {
-			await executeCommand(command);
+			if (os.platform() === 'darwin') {
+				await openInIdeaOnDarwin(ideaPath, command, getWorkspaceLabelForPath(filePath));
+			} else {
+				await executeCommand(command);
+			}
 		} catch (error) {
 			const err = error as Error;
 			vscode.window.showErrorMessage(`Failed to open IDEA: ${err.message}`);
@@ -141,9 +248,9 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 
 		let command: string;
+		const projectLabel = workspaceFolders[0].name;
 		if (os.platform() === 'darwin') {
-			const ideaUrl = `idea://open?file=${encodeURIComponent(projectPath)}`;
-			command = `open -a "${ideaPath}" "${ideaUrl}"`;
+			command = buildDarwinOpenProjectCommand(ideaPath, projectPath);
 		} else {
 			command = `"${ideaPath}" "${projectPath}"`;
 		}
@@ -151,7 +258,11 @@ export function activate(context: vscode.ExtensionContext) {
 		console.log('Executing command:', command);
 
 		try {
-			await executeCommand(command);
+			if (os.platform() === 'darwin') {
+				await openInIdeaOnDarwin(ideaPath, command, projectLabel);
+			} else {
+				await executeCommand(command);
+			}
 		} catch (error) {
 			const err = error as Error;
 			vscode.window.showErrorMessage(`Failed to open project in IDEA: ${err.message}`);
